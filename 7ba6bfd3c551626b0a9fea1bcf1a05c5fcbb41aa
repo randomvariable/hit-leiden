@@ -1,0 +1,196 @@
+.gitignore
+  a2cc004fe482c8e5 28-30
+  4e74005158f72eee 22-27
+specs/001-benchmark-profiling/research.md
+  4e74005158f72eee 1-128
+specs/001-benchmark-profiling/checklists/requirements.md
+  4e74005158f72eee 1-36
+src/core/config.rs
+  4e74005158f72eee 18-25,38-39
+src/core/types.rs
+  e89cad5d64e36f6e 102-105,195,198-220,233-234,341-343,360-361
+  4e74005158f72eee 145-194,196-197,235-317,319,331,338-340,344-346,359
+  a2cc004fe482c8e5 221-232,332-337,347-349
+specs/001-benchmark-profiling/data-model.md
+  4e74005158f72eee 1-156
+specs/001-benchmark-profiling/tasks.md
+  4e74005158f72eee 1-239
+scripts/download_ca_hepth.sh
+  4e74005158f72eee 1-42
+Cargo.toml
+  4e74005158f72eee 18-29,43-51,55-57
+src/cli/benchmark.rs
+  4e74005158f72eee 10-95,100-177
+  a2cc004fe482c8e5 96-99
+src/core/graph/in_memory.rs
+  cf8a4a4fbed22155 85-118,120-128
+src/benchmark/toon_export.rs
+  4e74005158f72eee 1-201
+specs/001-benchmark-profiling/quickstart.md
+  4e74005158f72eee 1-102
+build.rs
+  4e74005158f72eee 2-6
+src/cli/run.rs
+  4e74005158f72eee 28-29
+src/bin/profile_incremental.rs
+  4e74005158f72eee 60,64,73-74,85,94-95
+src/benchmark/profiling.rs
+  4e74005158f72eee 1-510,512,515-605,607-608,615-661
+  cf8a4a4fbed22155 511,513-514,606,609-614
+src/benchmark/charting.rs
+  e89cad5d64e36f6e 8,132,135-177,192-200,221-238,240,242-243,261-276,287-289,329-330,334-370,399-404,410,451-455,457-460,462,464-469,474,476-480,586-620,891-921,1105-1126,1128,1130-1164
+  cf8a4a4fbed22155 475,504-507,510-518,525-528,531-539,799-804,811-832,960-962,965,970,972
+  4e74005158f72eee 1-7,9-15,17-21,24-42,50,59-60,62-72,74-78,90-109,111-124,126-131,133-134,371-398,405-409,411-450,463,470-473,481-485,487-503,508-509,519-524,529-530,540-585,621-798,805-810,833-890,922-927,930-959,963-964,966-969,971,973-1104,1165
+  a2cc004fe482c8e5 22-23,43-49,51-58,61,73,79-89,178-191,201-220,239,241,244-260,277-286,290-328,331-333
+src/benchmark/igraph_baseline.rs
+  a2cc004fe482c8e5 1-179
+Makefile.toml
+  4e74005158f72eee 7-8,13,18-23,38-47,50,61-106,109-231,234,239-349,352-353,482-491,503,506-507,509-510,512,514-522
+  a2cc004fe482c8e5 410-481,508,511,513
+src/benchmark/hit_leiden_incremental.rs
+  4e74005158f72eee 10-13,15,20-32,35-44,46-49,59-60,65-70,76,78-86,88-89,98,100,102-110,113-122,124-128,143-177,181-186,190-192,195-203,223-237,242-246,248-249,251,256-258,261-262,264-270,318,320-326,329-348,350-361,363-367,369-370,372-383,386-399,405-408,410,412-413,455,466-469,471-472,477,485,489,491,493,525-526,528-531,533,555,795
+  a2cc004fe482c8e5 16-19,33-34,45,61-62,72-75,131-139,141,188-189,204,206-209,212-220,254,271-278,327-328,414-454,457-462,486-488,492,565,599-617,652-698,720-725
+  cf8a4a4fbed22155 129,140,193-194,205,210-211,222,279-286,288-317,319
+  e89cad5d64e36f6e 91-94,96-97,99,259,371,400-404,409,411,490
+src/benchmark/st_leiden_baseline.rs
+  cf8a4a4fbed22155 48-49
+  4e74005158f72eee 3,11,14-15,19,21-23,31-32,34,37-40,45-47,50-54,56-74,76-77,79-91,93-99
+src/benchmark/mod.rs
+  4e74005158f72eee 9-12,17-23
+  a2cc004fe482c8e5 13-16
+src/core/algorithm/hit_leiden.rs
+  e89cad5d64e36f6e 38,47-49,97,164,169,199,265,310-316,319,351,353-365,367,369-372,453-459,471-472,475-478,481-483,486-494,499-501,503-517,524-532,535-537,541,544-548,552,556,558-559,562,565-572,576-577,580-583,585-587,590-601,605-607,609-618,620-649,652-655,657-663,668-671,673-684,687-693,695,698-699,702-703,706-710,712-713,715-716
+  b4a8fb80e13a0ab3 1953-3209
+  2c6777b339aa5a83 36-37,42,44,161,190-195,201,206,270-272,274,283-286,289,768
+  cf8a4a4fbed22155 232,234,237-240,322-339,341-342,375-383,385-386,388-390,392-394,396-397,399-412,414-416,420-421,423-438,467-468,473-474,497,518-523,672,696-697,704-705,732-733,735-736,776,859-861,863,868,871-873,875,877-878,911-913,960-961,968,1040-1042,1081-1096,1100-1102,1104-1109,1114,1130-1200,1204,1220,1232,1237-1241,1249-1250,1252,1259-1266,1316-1317,1319-1331,1337-1467,1490-1492,1508-1520,1562-1594,1605-1610,1615-1617,1623-1952
+  4e74005158f72eee 34,41,43,45,64,70,79,82-88,91-93,110-157,159,163,167-168,170-171,173,176-189,197-198,202-205,207-231,233,235-236,241-251,255,257-264,266-269,276,278-282,287,292-302,305,307-308,320-321,344-348,350,373,443-446,449,451,460-466,469-470,533-534,538-540,542-543,553,555,557,563-564,584,588-589,619,650-651,656,664,667,717,719-731,734,737,739-753,757-767,769,772-773,777-782,784,787-789,793-794,797-799,801-804,807-812,814-817,819,821-838,844-858,862,864-867,869-870,874,879-887,889,895,908,914,923,962,972,1014-1019,1035,1037,1126-1127
+  72dc0bce0f2269b5 842-843
+specs/001-benchmark-profiling/contracts/cli-contract.md
+  4e74005158f72eee 1-112
+src/main.rs
+  4e74005158f72eee 1-73,75-222
+  a2cc004fe482c8e5 74
+src/core/algorithm/parallel_frontier.rs
+  cf8a4a4fbed22155 25,56,67-68,75-80,84-89,107,180-183,185,190-193,195-197,204
+src/benchmark/igraph_cache.rs
+  a2cc004fe482c8e5 1-7,10,19-20,25,35,38,40,45,47-48,54-55,57-60,65-76
+  cf8a4a4fbed22155 8-9,11-18,21-24,26-34,36-37,39,41-44,46,49-53,61-64
+src/core/algorithm/throughput.rs
+  cf8a4a4fbed22155 62,66,68,94,169,174,187-192,194-200,215-274
+src/benchmark/runner.rs
+  a2cc004fe482c8e5 44-45,99,202-203,218-219,221-226,231,239,241-254,265,267,271,282-287,292-297,307-309,311,317-323,329,339,343,345,351
+  4e74005158f72eee 10-15,17-18,22-43,46-98,100-119,121-143,146,152-157,159-161,163,165,168-201,204-217,220,227-230,232-238,240,255-264,266,268,325-328,330-338,340-342,344,346-350,368-380
+  e89cad5d64e36f6e 144,151,164
+  cf8a4a4fbed22155 145,147-150,162
+src/benchmark/st_cache.rs
+  4e74005158f72eee 1-6,9,18-19,24,34,37,39,44,46-47,53-54,56-59,64-75
+  cf8a4a4fbed22155 7-8,10-17,20-23,25-33,35-36,38,40-43,45,48-52,60-63
+specs/001-benchmark-profiling/spec.md
+  4e74005158f72eee 1,3-4,6,10,12,14,16,20-23,27,29,31,33,37-39,43,45,47,49,53-55,61-64,70,72-76,78,80-81,83,85-88,90-103,107-145
+src/benchmark/progress.rs
+  4e74005158f72eee 1-30
+specs/001-benchmark-profiling/plan.md
+  4e74005158f72eee 1,3-4,8,12-31,37-56,63,65-69,77-84,86-102,105,109
+scripts/run_igraph_leiden.py
+  a2cc004fe482c8e5 1-97
+proto/profile.proto
+  4e74005158f72eee 1-92
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.1.4",
+  "base_commit_sha": "7ba6bfd3c551626b0a9fea1bcf1a05c5fcbb41aa",
+  "prompts": {
+    "2c6777b339aa5a83": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "cae6a4fd-dc8f-4654-909f-b762fc02cb15",
+        "model": "unknown"
+      },
+      "human_author": "Naadir Jeewa <naadir@randomvariable.co.uk>",
+      "messages": [],
+      "total_additions": 158,
+      "total_deletions": 122,
+      "accepted_lines": 28,
+      "overriden_lines": 1
+    },
+    "4e74005158f72eee": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9461a43e-18e0-436f-be75-94611e20af06",
+        "model": "claude-opus-4-6"
+      },
+      "human_author": "Naadir Jeewa <naadir@randomvariable.co.uk>",
+      "messages": [],
+      "total_additions": 5724,
+      "total_deletions": 1117,
+      "accepted_lines": 4608,
+      "overriden_lines": 17
+    },
+    "72dc0bce0f2269b5": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "c620b978-64ba-4e96-9b3f-9c90f08383a2",
+        "model": "unknown"
+      },
+      "human_author": "Naadir Jeewa <naadir@randomvariable.co.uk>",
+      "messages": [],
+      "total_additions": 28,
+      "total_deletions": 1,
+      "accepted_lines": 2,
+      "overriden_lines": 0
+    },
+    "a2cc004fe482c8e5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ba249145-77a6-485d-b13a-35412397fa8f",
+        "model": "claude-opus-4-6"
+      },
+      "human_author": "Naadir Jeewa <naadir@randomvariable.co.uk>",
+      "messages": [],
+      "total_additions": 873,
+      "total_deletions": 68,
+      "accepted_lines": 789,
+      "overriden_lines": 1
+    },
+    "b4a8fb80e13a0ab3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ffde70d1-4477-407c-a632-46e98760d479",
+        "model": "claude-opus-4-6"
+      },
+      "human_author": "Naadir Jeewa <naadir@randomvariable.co.uk>",
+      "messages": [],
+      "total_additions": 1360,
+      "total_deletions": 103,
+      "accepted_lines": 1257,
+      "overriden_lines": 0
+    },
+    "cf8a4a4fbed22155": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "52839315-b87b-45ac-9230-b6dff3a697ea",
+        "model": "claude-opus-4-6"
+      },
+      "human_author": "Naadir Jeewa <naadir@randomvariable.co.uk>",
+      "messages": [],
+      "total_additions": 1557,
+      "total_deletions": 885,
+      "accepted_lines": 1148,
+      "overriden_lines": 1
+    },
+    "e89cad5d64e36f6e": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "e9a97608-a4cd-4690-985a-ff8c65748ebf",
+        "model": "unknown"
+      },
+      "human_author": "Naadir Jeewa <naadir@randomvariable.co.uk>",
+      "messages": [],
+      "total_additions": 734,
+      "total_deletions": 121,
+      "accepted_lines": 592,
+      "overriden_lines": 4
+    }
+  }
+}
