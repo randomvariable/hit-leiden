@@ -1,0 +1,67 @@
+src/cli/benchmark.rs
+  416bf64c1c13148b 25-29,94-101
+src/benchmark/runner.rs
+  416bf64c1c13148b 41-42,91-92
+src/benchmark/hit_leiden_incremental.rs
+  416bf64c1c13148b 29-32,42-43,69,110,119-123,125-126,129-130,135-157,203,250-252,254,298,306,339
+src/main.rs
+  416bf64c1c13148b 33-34,62-66,73-74
+Makefile.toml
+  416bf64c1c13148b 289-386,476,478-479,481-482,486-531,534-587,590-591,594,603-612
+src/core/algorithm/throughput.rs
+  416bf64c1c13148b 64,67,73,137,152-163,183,187,207,221-223,238,266-267
+src/core/algorithm/hit_leiden.rs
+  e89cad5d64e36f6e 806-812,814,823,833,836,838,1074,1077
+  416bf64c1c13148b 776,778,813,815-816,818-822,824-832,834-835,837,839-848,1054,1062-1063,1067,1078-1080,1346-1359,1366,1370,1533-1621,1804-1825,1883,1901,1909,1924,1930,1955,1963,1969,1994,2005,2053,2067,2233,2263,2273,2275,2292,2301,2307,2323,2345,2347,2356,2361,2363,2372,2380,2382,2387,2399,2511,2521,2524-2526,2528,2547,2556,2558,2584,2587,2603-2622,2629,2651,2667,2669,2691,2711,2713,2737,2747,2773,2786,3057,3079,3087,3089,3114,3119,3130,3132,3146,3150,3155,3157,3189,3195,3204,3314-3316,3333,3344,3353
+src/core/algorithm/parallel_frontier.rs
+  416bf64c1c13148b 60-61,63-65,67,70-76,124,144-146,157,181,187-194
+  e89cad5d64e36f6e 118,182-186
+docs/math/hit_leiden_spec.md
+  186aec1af49b02ab 5,7-119,123-124,126,128-136
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.1.4",
+  "base_commit_sha": "555e98ffe771ea058cb7862e656305eaeb8149d9",
+  "prompts": {
+    "186aec1af49b02ab": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "871642c7-8c98-4633-adfc-344e64cb52ce",
+        "model": "claude-opus-4-6"
+      },
+      "human_author": "Naadir Jeewa <naadir@randomvariable.co.uk>",
+      "messages": [],
+      "total_additions": 127,
+      "total_deletions": 24,
+      "accepted_lines": 127,
+      "overriden_lines": 0
+    },
+    "416bf64c1c13148b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "cb9927ff-0df5-4891-bb8f-d8055111b7dd",
+        "model": "claude-opus-4-6"
+      },
+      "human_author": "Naadir Jeewa <naadir@randomvariable.co.uk>",
+      "messages": [],
+      "total_additions": 747,
+      "total_deletions": 254,
+      "accepted_lines": 630,
+      "overriden_lines": 1
+    },
+    "e89cad5d64e36f6e": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "e9a97608-a4cd-4690-985a-ff8c65748ebf",
+        "model": "unknown"
+      },
+      "human_author": "Naadir Jeewa <naadir@randomvariable.co.uk>",
+      "messages": [],
+      "total_additions": 53,
+      "total_deletions": 39,
+      "accepted_lines": 21,
+      "overriden_lines": 0
+    }
+  }
+}
