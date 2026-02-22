@@ -1,0 +1,65 @@
+src/bin/profile_incremental.rs
+  6a869cac3cff79e5 5,60,70,74,85,91,95,151,161
+src/core/algorithm/throughput.rs
+  858711fad60beb0b 5
+src/core/algorithm/hit_leiden.rs
+  858711fad60beb0b 10-11,544,554,819,827,1042,1052,1315,1333,1352,1354,1382
+  6a869cac3cff79e5 806
+Makefile.toml
+  858711fad60beb0b 167-168,170,182-188,191-194,196,208-214,217-218,236,238,241-242,258,260,262,265-266,284,286-334
+src/core/graph/in_memory.rs
+  858711fad60beb0b 1,107
+src/benchmark/charting.rs
+  6a869cac3cff79e5 12-13,43-44,46,48,185-186,201,205-207,236,289,293,301,313,317,376,410,414,424,431,453,466,469-470,474-475,526-527,533,541-542,571,573,575,580,956
+Cargo.toml
+  858711fad60beb0b 10
+src/benchmark/profiling.rs
+  858711fad60beb0b 423
+src/core/config.rs
+  6a869cac3cff79e5 24
+src/main.rs
+  6a869cac3cff79e5 192
+src/core/types.rs
+  858711fad60beb0b 189
+  6a869cac3cff79e5 198,206-207,209,212,214,216,219-220,306-308,311
+src/benchmark/hit_leiden_incremental.rs
+  6a869cac3cff79e5 26-27,42,66,71,111-112,114-115,120,171,200,205,233,237,250,258-261,267,269,275-293,338,358,377,379-380,409,411-412,448-452,454-455,465,469-470,476,479,486,492,494,496,499-500,510-511,513-514,516,518,520,523-524,542,544,546,552,557,559,565,571,577-578,584,590,596-597,600,604-605,612
+src/cli/benchmark.rs
+  858711fad60beb0b 73-75
+src/benchmark/runner.rs
+  6a869cac3cff79e5 143,189,198,210-211,213,216,219,223,226-228,234,240,246,254,266,268-269,272,274,278,282-284,287,289-290,293,299,303,306-308,313,319,329,333
+  858711fad60beb0b 37,82,192-196
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.1.4",
+  "base_commit_sha": "f487ac10b5f423a7025bdb324b3b0066118b5de8",
+  "prompts": {
+    "6a869cac3cff79e5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "cdc56fc9-282c-4247-8eaf-4495078a3643",
+        "model": "claude-opus-4-6"
+      },
+      "human_author": "Naadir Jeewa <naadir@randomvariable.co.uk>",
+      "messages": [],
+      "total_additions": 225,
+      "total_deletions": 608,
+      "accepted_lines": 198,
+      "overriden_lines": 6
+    },
+    "858711fad60beb0b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "82846ad2-38d0-49b0-bf41-69ce9370d92c",
+        "model": "claude-opus-4-6"
+      },
+      "human_author": "Naadir Jeewa <naadir@randomvariable.co.uk>",
+      "messages": [],
+      "total_additions": 330,
+      "total_deletions": 83,
+      "accepted_lines": 239,
+      "overriden_lines": 0
+    }
+  }
+}
