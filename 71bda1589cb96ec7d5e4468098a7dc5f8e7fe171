@@ -1,0 +1,23 @@
+src/core/types.rs
+  77d5b3051780ae22 17,25,34,44,48,62,73,81,84,90-112,115,120-152
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.1.8",
+  "base_commit_sha": "71bda1589cb96ec7d5e4468098a7dc5f8e7fe171",
+  "prompts": {
+    "77d5b3051780ae22": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1dec01dc-953e-4480-9f1e-d8dadc93f630",
+        "model": "claude-opus-4-6"
+      },
+      "human_author": "Naadir Jeewa <naadir@randomvariable.co.uk>",
+      "messages": [],
+      "total_additions": 978,
+      "total_deletions": 183,
+      "accepted_lines": 947,
+      "overriden_lines": 0
+    }
+  }
+}
