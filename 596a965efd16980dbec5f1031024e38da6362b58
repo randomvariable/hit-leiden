@@ -1,0 +1,65 @@
+tests/integration/test_deterministic_identity.rs
+  77d5b3051780ae22 22
+Cargo.toml
+  77d5b3051780ae22 24,54-55,57,72
+src/main.rs
+  77d5b3051780ae22 223,226
+tests/property/test_partition_invariants.rs
+  77d5b3051780ae22 24
+tests/contract/test_run_validate.rs
+  77d5b3051780ae22 22
+tests/integration/test_connected_graph_not_all_singletons.rs
+  77d5b3051780ae22 24
+src/core/runtime/resolver.rs
+  77d5b3051780ae22 22
+src/benchmark/runner.rs
+  77d5b3051780ae22 122
+tests/integration/test_neo4j_snapshot_parity.rs
+  77d5b3051780ae22 32
+src/core/mod.rs
+  77d5b3051780ae22 19
+tests/integration/test_throughput_equivalence.rs
+  77d5b3051780ae22 22
+src/benchmark/hit_leiden_incremental.rs
+  77d5b3051780ae22 228,299
+src/core/backend.rs
+  77d5b3051780ae22 17,25
+src/core/error.rs
+  77d5b3051780ae22 27-28
+src/benchmark/dynamic_graph.rs
+  77d5b3051780ae22 62,109,120,141
+src/bin/profile_run.rs
+  77d5b3051780ae22 57
+tests/integration/test_default_config_minimal_args.rs
+  77d5b3051780ae22 17,22,26
+src/bin/profile_incremental.rs
+  77d5b3051780ae22 61
+src/core/graph/neo4j_snapshot.rs
+  77d5b3051780ae22 31
+src/core/graph/in_memory.rs
+  77d5b3051780ae22 20
+src/lib.rs
+  77d5b3051780ae22 18,26-28,30-42,47-64
+src/core/partition/state.rs
+  77d5b3051780ae22 19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.1.8",
+  "base_commit_sha": "596a965efd16980dbec5f1031024e38da6362b58",
+  "prompts": {
+    "77d5b3051780ae22": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1dec01dc-953e-4480-9f1e-d8dadc93f630",
+        "model": "claude-opus-4-6"
+      },
+      "human_author": "Naadir Jeewa <naadir@randomvariable.co.uk>",
+      "messages": [],
+      "total_additions": 0,
+      "total_deletions": 0,
+      "accepted_lines": 816,
+      "overriden_lines": 0
+    }
+  }
+}
