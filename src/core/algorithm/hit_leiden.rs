@@ -56,7 +56,6 @@ pub fn run(graph: &GraphInput, config: &RunConfig) -> Result<RunOutcome, HitLeid
         &mut partition_state,
         graph,
         config.resolution,
-        config.refinement_gamma,
         config.mode,
         config.max_iterations,
     );
@@ -65,9 +64,10 @@ pub fn run(graph: &GraphInput, config: &RunConfig) -> Result<RunOutcome, HitLeid
     // across runs with identical partition structure.
     canonicalize_community_ids_in_place(&mut partition_state.node_to_comm);
 
+    let ds_id = graph.dataset_id.as_deref().unwrap_or("");
     let execution = RunExecution {
-        run_id: format!("run:{}", graph.dataset_id),
-        dataset_id: graph.dataset_id.clone(),
+        run_id: format!("run:{}", ds_id),
+        dataset_id: ds_id.to_string(),
         config_id: "default".to_string(),
         started_at,
         completed_at: Some(
@@ -78,15 +78,7 @@ pub fn run(graph: &GraphInput, config: &RunConfig) -> Result<RunOutcome, HitLeid
         ),
         status: RunStatus::Succeeded,
         backend: BackendType::PureRust,
-        graph_source_resolved: match resolution_meta.source_resolved {
-            crate::core::backend::GraphSource::File => crate::core::types::GraphSourceType::File,
-            crate::core::backend::GraphSource::Neo4jSnapshot => {
-                crate::core::types::GraphSourceType::Neo4jSnapshot
-            }
-            crate::core::backend::GraphSource::LiveNeo4j => {
-                crate::core::types::GraphSourceType::Neo4jSnapshot
-            } // Fallback
-        },
+        graph_source_resolved: resolution_meta.source_resolved,
         fallback_reason: resolution_meta.fallback_reason,
     };
 
@@ -119,7 +111,7 @@ pub fn run(graph: &GraphInput, config: &RunConfig) -> Result<RunOutcome, HitLeid
 }
 
 /// Compute standard modularity: Q = (1/2m) * sum_ij [ A_ij - k_i*k_j/(2m) ] * delta(c_i, c_j)
-fn compute_modularity(graph: &GraphInput, node_to_community: &[usize]) -> f64 {
+pub(crate) fn compute_modularity(graph: &GraphInput, node_to_community: &[usize]) -> f64 {
     let n = graph.node_count;
 
     // Compute node degrees from edge list
@@ -165,11 +157,10 @@ fn compute_modularity(graph: &GraphInput, node_to_community: &[usize]) -> f64 {
 /// subcommunities (connected components), aggregate based on subcommunities, and repeat.
 /// The refinement step prevents mega-communities by ensuring the coarsened graph
 /// represents subcommunity-level structure, following the standard Leiden approach.
-fn multilevel_leiden(
+pub(crate) fn multilevel_leiden(
     state: &mut PartitionState,
     graph: &GraphInput,
     gamma: f64,
-    refinement_gamma: f64,
     mode: crate::core::config::RunMode,
     max_levels: usize,
 ) -> (usize, Vec<Vec<usize>>) {
@@ -197,12 +188,10 @@ fn multilevel_leiden(
 
     // Refinement: within each community, merge singletons into subcommunities.
     // Uses the SAME resolution as movement for the quality function.
-    // The refinement_gamma (0.05) is only for the connectivity criterion.
     let mut subcommunities = refine_singleton_merge(
         &state.supergraphs[0],
         &state.community_mapping_per_level[0],
         gamma,
-        refinement_gamma,
     );
 
     // The community assignment (for final output) comes from movement
@@ -279,7 +268,6 @@ fn multilevel_leiden(
             &state.supergraphs[0],
             &state.node_to_comm,
             gamma,
-            refinement_gamma,
         );
         let new_subcomm_count = count_unique(&subcommunities);
 
@@ -360,7 +348,7 @@ fn count_unique(v: &[usize]) -> usize {
 
 /// Deterministically rewrite community labels to contiguous IDs [0..k-1]
 /// by scanning nodes in index order and assigning first-seen labels.
-fn canonicalize_community_ids_in_place(node_to_community: &mut [usize]) {
+pub(crate) fn canonicalize_community_ids_in_place(node_to_community: &mut [usize]) {
     let mut remap: HashMap<usize, usize> = HashMap::new();
     let mut next_id = 0usize;
 
@@ -455,7 +443,6 @@ fn refine_singleton_merge(
     graph: &crate::core::graph::in_memory::InMemoryGraph,
     node_to_community: &[usize],
     gamma: f64,
-    _refinement_gamma: f64,
 ) -> Vec<usize> {
     let n = graph.node_count;
     if n == 0 {
@@ -1809,7 +1796,7 @@ mod tests {
     /// Helper: build a GraphInput from an edge list with unit weights.
     fn graph(node_count: usize, edges: &[(usize, usize)]) -> GraphInput {
         GraphInput {
-            dataset_id: "test".to_string(),
+            dataset_id: Some("test".to_string()),
             node_count,
             edges: edges.iter().map(|&(u, v)| (u, v, Some(1.0))).collect(),
         }
@@ -1818,7 +1805,7 @@ mod tests {
     /// Helper: build a GraphInput with explicit weights.
     fn weighted_graph(node_count: usize, edges: &[(usize, usize, f64)]) -> GraphInput {
         GraphInput {
-            dataset_id: "test".to_string(),
+            dataset_id: Some("test".to_string()),
             node_count,
             edges: edges.iter().map(|&(u, v, w)| (u, v, Some(w))).collect(),
         }
@@ -1905,7 +1892,7 @@ mod tests {
     #[test]
     fn test_should_skip_aggregation_when_no_delta_and_no_refinement() {
         let delta = GraphInput {
-            dataset_id: "test".to_string(),
+            dataset_id: Some("test".to_string()),
             node_count: 4,
             edges: vec![],
         };
@@ -1916,7 +1903,7 @@ mod tests {
     #[test]
     fn test_should_not_skip_aggregation_when_delta_or_refinement_exists() {
         let delta_non_empty = GraphInput {
-            dataset_id: "test".to_string(),
+            dataset_id: Some("test".to_string()),
             node_count: 4,
             edges: vec![(0, 1, Some(1.0))],
         };
@@ -1924,7 +1911,7 @@ mod tests {
         assert!(!should_skip_aggregation(&delta_non_empty, &refined_empty));
 
         let delta_empty = GraphInput {
-            dataset_id: "test".to_string(),
+            dataset_id: Some("test".to_string()),
             node_count: 4,
             edges: vec![],
         };
@@ -2138,7 +2125,7 @@ mod tests {
         let inmem = InMemoryGraph::from(&g);
 
         let delta = GraphInput {
-            dataset_id: "test".to_string(),
+            dataset_id: Some("test".to_string()),
             node_count: 3,
             edges: vec![],
         };
@@ -2243,7 +2230,7 @@ mod tests {
     fn test_modularity_empty_graph() {
         // No edges => Q = 0
         let g = GraphInput {
-            dataset_id: "test".to_string(),
+            dataset_id: Some("test".to_string()),
             node_count: 3,
             edges: vec![],
         };
@@ -2373,7 +2360,7 @@ mod tests {
         );
         let mut state = PartitionState::identity(6);
 
-        let (iters, hierarchy) = multilevel_leiden(&mut state, &g, 1.0, 0.05, mode, 10);
+        let (iters, hierarchy) = multilevel_leiden(&mut state, &g, 1.0, mode, 10);
 
         assert!(iters > 0, "should take at least 1 iteration");
         assert!(
@@ -2400,13 +2387,13 @@ mod tests {
     dual_mode_test!(test_multilevel_leiden_single_node, |mode| {
         // Single node graph, no edges.
         let g = GraphInput {
-            dataset_id: "test".to_string(),
+            dataset_id: Some("test".to_string()),
             node_count: 1,
             edges: vec![],
         };
         let mut state = PartitionState::identity(1);
 
-        let (iters, hierarchy) = multilevel_leiden(&mut state, &g, 1.0, 0.05, mode, 10);
+        let (iters, hierarchy) = multilevel_leiden(&mut state, &g, 1.0, mode, 10);
 
         assert_eq!(state.node_to_comm, vec![0]);
         assert!(iters >= 1, "should still complete at least 1 iteration");
@@ -2416,13 +2403,13 @@ mod tests {
     dual_mode_test!(test_multilevel_leiden_disconnected_components, |mode| {
         // 4 disconnected nodes: each should be its own community.
         let g = GraphInput {
-            dataset_id: "test".to_string(),
+            dataset_id: Some("test".to_string()),
             node_count: 4,
             edges: vec![],
         };
         let mut state = PartitionState::identity(4);
 
-        let (_iters, _hierarchy) = multilevel_leiden(&mut state, &g, 1.0, 0.05, mode, 10);
+        let (_iters, _hierarchy) = multilevel_leiden(&mut state, &g, 1.0, mode, 10);
 
         let comm_count = count_unique(&state.node_to_comm);
         assert_eq!(
@@ -2437,7 +2424,7 @@ mod tests {
         let g = graph(6, &[(0, 1), (1, 2), (0, 2), (3, 4), (4, 5), (3, 5), (2, 3)]);
         let mut state = PartitionState::identity(6);
 
-        let (_iters, hierarchy) = multilevel_leiden(&mut state, &g, 1.0, 0.05, mode, 10);
+        let (_iters, hierarchy) = multilevel_leiden(&mut state, &g, 1.0, mode, 10);
 
         // Each level should have exactly node_count entries
         for (i, level) in hierarchy.iter().enumerate() {
@@ -2976,7 +2963,7 @@ mod tests {
         refined.set(2, true); // Only node 2 was refined
 
         let delta = GraphInput {
-            dataset_id: "test".to_string(),
+            dataset_id: Some("test".to_string()),
             node_count: 3,
             edges: vec![],
         };
@@ -3124,7 +3111,7 @@ mod tests {
         );
         let mut state = PartitionState::identity(6);
         state.supergraphs.push(InMemoryGraph::from(&GraphInput {
-            dataset_id: "test".to_string(),
+            dataset_id: Some("test".to_string()),
             node_count: 6,
             edges: vec![],
         }));
@@ -3158,7 +3145,7 @@ mod tests {
         );
         let mut state = PartitionState::identity(6);
         state.supergraphs.push(InMemoryGraph::from(&GraphInput {
-            dataset_id: "test".to_string(),
+            dataset_id: Some("test".to_string()),
             node_count: 6,
             edges: vec![],
         }));
@@ -3190,7 +3177,7 @@ mod tests {
         );
         let mut state = PartitionState::identity(4);
         state.supergraphs.push(InMemoryGraph::from(&GraphInput {
-            dataset_id: "test".to_string(),
+            dataset_id: Some("test".to_string()),
             node_count: 4,
             edges: vec![],
         }));
@@ -3233,7 +3220,7 @@ mod tests {
         );
         let mut state = PartitionState::identity(8);
         state.supergraphs.push(InMemoryGraph::from(&GraphInput {
-            dataset_id: "test".to_string(),
+            dataset_id: Some("test".to_string()),
             node_count: 8,
             edges: vec![],
         }));
@@ -3343,7 +3330,7 @@ mod tests {
     fn test_connected_components_single_node() {
         // Single node with no edges: 1 component of size 1.
         let g = GraphInput {
-            dataset_id: "test".to_string(),
+            dataset_id: Some("test".to_string()),
             node_count: 1,
             edges: vec![],
         };
