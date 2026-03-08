@@ -1,0 +1,13 @@
+src/core/algorithm/hit_leiden.rs
+  77d5b3051780ae22 67,69-70,114,160,351,1799,1808,1895,1906,1914,2128,2233,2363,2390,2396,2406,2412,2427,2966,3114,3148,3180,3223,3333
+src/core/config.rs
+  77d5b3051780ae22 19,26,30-33,48,59,69-93
+src/cli/run.rs
+  77d5b3051780ae22 33
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.1.8",
+  "base_commit_sha": "3c859db83b0235da40009b8e7b0796c7946de532",
+  "prompts": {}
+}
