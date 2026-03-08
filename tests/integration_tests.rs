@@ -28,3 +28,5 @@ mod test_neo4j_snapshot_parity;
 mod test_release_gate_live_query_ineligible;
 #[path = "integration/test_throughput_equivalence.rs"]
 mod test_throughput_equivalence;
+#[path = "integration/test_incremental_community_state.rs"]
+mod test_incremental_community_state;
