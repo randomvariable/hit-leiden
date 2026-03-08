@@ -14,64 +14,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-#[derive(Clone, Debug, PartialEq)]
-pub enum GraphFormat {
-    EdgeList,
-    CsrBinary,
-}
-
-#[derive(Clone, Debug, PartialEq)]
-pub enum GraphSourceType {
-    File,
-    Neo4jSnapshot,
-}
-
-#[derive(Clone, Debug, PartialEq)]
-pub struct GraphDataset {
-    pub dataset_id: String,
-    pub source_uri: String,
-    pub is_weighted: bool,
-    pub node_count: usize,
-    pub edge_count: usize,
-    pub checksum: String,
-    pub format: GraphFormat,
-    pub source_type: GraphSourceType,
-    pub source_snapshot_id: Option<String>,
-}
-
-#[derive(Clone, Debug, PartialEq)]
-pub enum RunMode {
-    Deterministic,
-    Throughput,
-}
-
-#[derive(Clone, Debug, PartialEq)]
-pub struct RunConfiguration {
-    pub config_id: String,
-    pub mode: RunMode,
-    pub acceleration_enabled: bool,
-    pub seed: Option<u64>,
-    pub max_iterations: usize,
-    pub quality_tolerance: f64,
-    pub pinned_profile_id: Option<String>,
-    pub graph_source: GraphSourceType,
-}
-
-impl Default for RunConfiguration {
-    fn default() -> Self {
-        Self {
-            config_id: "default".to_string(),
-            mode: RunMode::Deterministic,
-            acceleration_enabled: false,
-            seed: None,
-            max_iterations: 10,
-            quality_tolerance: 0.001,
-            pinned_profile_id: None,
-            graph_source: GraphSourceType::File,
-        }
-    }
-}
-
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[derive(Clone, Debug, PartialEq)]
 pub enum RunStatus {
     Running,
@@ -79,6 +22,7 @@ pub enum RunStatus {
     Failed,
 }
 
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[derive(Clone, Debug, PartialEq)]
 pub enum BackendType {
     PureRust,
@@ -87,6 +31,7 @@ pub enum BackendType {
     RocmAccel,
 }
 
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[derive(Clone, Debug, PartialEq)]
 pub struct RunExecution {
     pub run_id: String,
@@ -96,10 +41,11 @@ pub struct RunExecution {
     pub completed_at: Option<u64>,
     pub status: RunStatus,
     pub backend: BackendType,
-    pub graph_source_resolved: GraphSourceType,
+    pub graph_source_resolved: crate::core::backend::GraphSource,
     pub fallback_reason: Option<String>,
 }
 
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[derive(Clone, Debug, PartialEq)]
 pub struct PartitionResult {
     pub run_id: String,
@@ -113,6 +59,7 @@ pub struct PartitionResult {
     pub iteration_count: usize,
 }
 
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[derive(Clone, Debug, PartialEq)]
 pub struct ValidationReport {
     pub run_id: String,
@@ -123,6 +70,7 @@ pub struct ValidationReport {
     pub notes: Option<String>,
 }
 
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[derive(Clone, Debug, PartialEq)]
 pub struct RunOutcome {
     pub execution: RunExecution,
@@ -130,19 +78,78 @@ pub struct RunOutcome {
     pub validation: Option<ValidationReport>,
 }
 
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[derive(Clone, Debug, PartialEq)]
 pub struct GraphInput {
-    pub dataset_id: String,
+    pub dataset_id: Option<String>,
     pub node_count: usize,
     pub edges: Vec<(usize, usize, Option<f64>)>,
 }
 
 impl GraphInput {
+    /// Create a `GraphInput` from a weighted edge list. Computes `node_count`
+    /// automatically from the maximum node index.
+    pub fn from_edges(edges: Vec<(usize, usize, Option<f64>)>) -> Self {
+        let node_count = edges
+            .iter()
+            .flat_map(|(u, v, _)| [*u, *v])
+            .max()
+            .map(|m| m + 1)
+            .unwrap_or(0);
+        Self {
+            dataset_id: None,
+            node_count,
+            edges,
+        }
+    }
+
+    /// Create a `GraphInput` from unweighted edges. Computes `node_count`
+    /// automatically from the maximum node index.
+    pub fn from_unweighted_edges(edges: Vec<(usize, usize)>) -> Self {
+        Self::from_edges(edges.into_iter().map(|(u, v)| (u, v, None)).collect())
+    }
+
+    /// Create an empty graph, optionally with a dataset identifier.
     pub fn empty(dataset_id: impl Into<String>) -> Self {
         Self {
-            dataset_id: dataset_id.into(),
+            dataset_id: Some(dataset_id.into()),
             node_count: 0,
             edges: Vec::new(),
+        }
+    }
+
+    /// Validate that all edge endpoints are within bounds.
+    pub fn validate(&self) -> Result<(), crate::core::error::HitLeidenError> {
+        for (i, (u, v, _)) in self.edges.iter().enumerate() {
+            if *u >= self.node_count || *v >= self.node_count {
+                return Err(crate::core::error::HitLeidenError::InvalidInput(format!(
+                    "edge {} ({}, {}) references node >= node_count {}",
+                    i, u, v, self.node_count
+                )));
+            }
+        }
+        Ok(())
+    }
+}
+
+impl RunOutcome {
+    /// Extract the partition result, returning an error if no partition was produced.
+    pub fn into_partition(self) -> Result<PartitionResult, crate::core::error::HitLeidenError> {
+        self.partition.ok_or_else(|| {
+            crate::core::error::HitLeidenError::InvalidInput("no partition produced".into())
+        })
+    }
+}
+
+impl Default for PartitionResult {
+    fn default() -> Self {
+        Self {
+            run_id: String::new(),
+            node_to_community: Vec::new(),
+            hierarchy_levels: Vec::new(),
+            community_count: 0,
+            quality_score: 0.0,
+            iteration_count: 0,
         }
     }
 }
