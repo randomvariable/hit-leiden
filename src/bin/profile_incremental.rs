@@ -58,7 +58,7 @@ fn load_graph() -> GraphInput {
         edges.len()
     );
     GraphInput {
-        dataset_id: "uk-2007-05@100000".to_string(),
+        dataset_id: Some("uk-2007-05@100000".to_string()),
         node_count: num_nodes,
         edges,
     }

@@ -17,6 +17,7 @@
 use crate::core::types::GraphInput;
 use ahash::{HashMap, HashMapExt};
 
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[derive(Clone, Debug, PartialEq)]
 pub struct InMemoryGraph {
     pub node_count: usize,

@@ -28,7 +28,7 @@ pub fn project_from_neo4j(
     projection_config: &ProjectionConfig,
 ) -> Result<GraphInput, HitLeidenError> {
     Ok(GraphInput {
-        dataset_id: format!("neo4j:{}", projection_config.snapshot_id),
+        dataset_id: Some(format!("neo4j:{}", projection_config.snapshot_id)),
         node_count: 0,
         edges: Vec::new(),
     })

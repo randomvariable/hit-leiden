@@ -15,6 +15,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 pub mod benchmark;
+#[cfg(feature = "cli")]
 pub mod cli;
 pub mod core;
 
@@ -22,10 +23,45 @@ pub use core::backend::{AccelerationTarget, GraphSource};
 pub use core::config::{RunConfig, RunMode};
 pub use core::error::HitLeidenError;
 pub use core::report::{BenchmarkOutcome, ValidationOutcome};
-pub use core::types::{GraphInput, RunOutcome};
+pub use core::community_state::{CommunityRelation, CommunityState};
+pub use core::partition::state::PartitionState;
+pub use core::types::{GraphInput, PartitionResult, RunOutcome};
 
+/// Run community detection on the given graph with the specified configuration.
+///
+/// # Examples
+///
+/// ```no_run
+/// use hit_leiden::{GraphInput, RunConfig, RunMode};
+///
+/// let graph = GraphInput::from_unweighted_edges(vec![(0, 1), (1, 2), (2, 0)]);
+/// let config = RunConfig::default().with_mode(RunMode::Deterministic);
+/// let outcome = hit_leiden::run(&graph, &config).unwrap();
+/// let partition = outcome.into_partition().unwrap();
+/// println!("communities: {:?}", partition.node_to_community);
+/// ```
 pub fn run(graph: &GraphInput, config: &RunConfig) -> Result<RunOutcome, HitLeidenError> {
     core::algorithm::hit_leiden::run(graph, config)
+}
+
+/// Simplified entry point: edges in, partition out. Uses default configuration.
+///
+/// # Examples
+///
+/// ```no_run
+/// use hit_leiden::PartitionResult;
+///
+/// let edges = vec![(0, 1, None), (1, 2, None), (2, 0, None)];
+/// let partition: PartitionResult = hit_leiden::run_simple(edges).unwrap();
+/// println!("communities: {:?}", partition.node_to_community);
+/// ```
+pub fn run_simple(
+    edges: Vec<(usize, usize, Option<f64>)>,
+) -> Result<core::types::PartitionResult, HitLeidenError> {
+    let graph = GraphInput::from_edges(edges);
+    let config = RunConfig::default();
+    let outcome = run(&graph, &config)?;
+    outcome.into_partition()
 }
 
 pub fn project_from_neo4j(

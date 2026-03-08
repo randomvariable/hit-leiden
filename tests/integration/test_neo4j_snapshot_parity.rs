@@ -29,5 +29,5 @@ fn neo4j_projection_parity_shape() {
         batched: true,
     };
     let graph = project_from_neo4j(&source, &proj).expect("projection");
-    assert!(graph.dataset_id.starts_with("neo4j:"));
+    assert!(graph.dataset_id.as_deref().unwrap_or("").starts_with("neo4j:"));
 }

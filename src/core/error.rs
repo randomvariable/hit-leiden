@@ -24,4 +24,6 @@ pub enum HitLeidenError {
     Backend(String),
     #[error("acceleration error: {0}")]
     Acceleration(String),
+    #[error("validation failed: {0}")]
+    ValidationFailed(String),
 }

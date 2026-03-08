@@ -21,7 +21,7 @@ proptest! {
     #[test]
     fn partition_len_matches_nodes(node_count in 0usize..50) {
         let graph = GraphInput {
-            dataset_id: "p1".to_string(),
+            dataset_id: Some("p1".to_string()),
             node_count,
             edges: vec![],
         };

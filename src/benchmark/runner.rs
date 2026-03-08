@@ -119,7 +119,7 @@ pub mod benchmark_runner {
 
         let benchmark_run = BenchmarkRun {
             timestamp: timestamp.clone(),
-            dataset_id: config.graph.dataset_id.clone(),
+            dataset_id: config.graph.dataset_id.clone().unwrap_or_default(),
             timeout_seconds: config.timeout_seconds,
             truncated: outcome.truncated,
             batches: outcome.batches,

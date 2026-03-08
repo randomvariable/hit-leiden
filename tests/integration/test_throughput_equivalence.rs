@@ -19,7 +19,7 @@ use hit_leiden::{core::config::RunMode, run, validate, GraphInput, RunConfig};
 #[test]
 fn throughput_equivalence_bounds() {
     let graph = GraphInput {
-        dataset_id: "d3".to_string(),
+        dataset_id: Some("d3".to_string()),
         node_count: 2,
         edges: vec![(0, 1, Some(1.0))],
     };

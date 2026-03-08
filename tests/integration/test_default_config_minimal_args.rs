@@ -14,15 +14,15 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-use hit_leiden::{cli::run::run_default, GraphInput};
+use hit_leiden::{run, GraphInput, RunConfig};
 
 #[test]
 fn default_run_with_minimal_required_graph_source() {
     let graph = GraphInput {
-        dataset_id: "min".into(),
+        dataset_id: Some("min".to_string()),
         node_count: 1,
         edges: vec![],
     };
-    let out = run_default(&graph).expect("default run should succeed");
+    let out = run(&graph, &RunConfig::default()).expect("default run should succeed");
     assert_eq!(out.partition.unwrap().node_to_community.len(), 1);
 }
