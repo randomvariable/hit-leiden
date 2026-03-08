@@ -30,12 +30,125 @@ downstream summarisation to keep pace with document ingestion.
 
 ## Quick Start
 
+### Library usage
+
+Add to your `Cargo.toml`:
+
+```toml
+[dependencies]
+hit_leiden = { path = "path/to/hit-leiden/usability" }
+# Optional: enable serde support without pulling in profiling deps
+# hit_leiden = { path = "...", features = ["serde"] }
+```
+
+Simplest possible usage — edges in, partition out:
+
+```rust
+use hit_leiden::PartitionResult;
+
+let edges = vec![(0, 1, None), (1, 2, None), (2, 0, None), (3, 4, None), (4, 5, None), (5, 3, None)];
+let partition: PartitionResult = hit_leiden::run_simple(edges)?;
+
+for (node, &community) in partition.node_to_community.iter().enumerate() {
+    println!("node {} -> community {}", node, community);
+}
+```
+
+With configuration:
+
+```rust
+use hit_leiden::{GraphInput, RunConfig, RunMode};
+
+let graph = GraphInput::from_unweighted_edges(vec![(0, 1), (1, 2), (2, 0)]);
+let config = RunConfig::default()
+    .with_mode(RunMode::Deterministic)
+    .with_resolution(1.0)
+    .with_max_iterations(10);
+
+let outcome = hit_leiden::run(&graph, &config)?;
+let partition = outcome.into_partition()?;
+println!("{} communities found (Q={:.4})", partition.community_count, partition.quality_score);
+```
+
+With weighted edges and a dataset identifier:
+
+```rust
+use hit_leiden::GraphInput;
+
+let graph = GraphInput {
+    dataset_id: Some("my-knowledge-graph".to_string()),
+    node_count: 4,
+    edges: vec![(0, 1, Some(1.0)), (1, 2, Some(0.5)), (2, 3, Some(1.0))],
+};
+
+let partition = hit_leiden::run_simple(graph.edges.clone())?;
+```
+
+Incremental updates — persist state, restore it later, and apply a delta:
+
+```rust
+use hit_leiden::{CommunityState, GraphInput, RunConfig};
+
+// Initial community detection
+let edges = GraphInput::from_unweighted_edges(vec![
+    (0, 1), (1, 2), (2, 0), (3, 4), (4, 5), (5, 3),
+]);
+let (state, partition) = CommunityState::initial(&edges, &RunConfig::default())?;
+
+// Persist state (enable the `serde` feature)
+// let bytes = serde_json::to_vec(&state)?;
+
+// Later: restore and apply a delta graph
+// let state: CommunityState = serde_json::from_slice(&bytes)?;
+let delta = GraphInput::from_edges(vec![
+    (2, 3, Some(1.0)),  // bridge the two triangles
+    (5, 6, Some(1.0)),  // add new nodes
+]);
+let (updated_state, updated_partition) = state.update(&delta, &RunConfig::default())?;
+println!("{} communities", updated_partition.community_count);
+```
+
+Hierarchy access — traverse the community tree for [DRIFT search](https://microsoft.github.io/graphrag/query/drift_search/):
+
+```rust
+use hit_leiden::{CommunityState, GraphInput, RunConfig};
+
+let edges = GraphInput::from_unweighted_edges(vec![
+    (0, 1), (1, 2), (2, 0), (3, 4), (4, 5), (5, 3),
+]);
+let (state, partition) = CommunityState::initial(&edges, &RunConfig::default())?;
+
+// hierarchy_levels: level 0 = finest, last = coarsest
+// Each entry maps node index → community ID at that level
+let levels = state.hierarchy_levels();
+println!("{} hierarchy levels", levels.len());
+
+// Derive parent-child relationships between communities at successive levels
+let tree = state.community_tree();
+for rel in &tree {
+    println!(
+        "community {} (level {}) -> parent {} (level {})",
+        rel.child_community, rel.child_level,
+        rel.parent_community, rel.parent_level,
+    );
+}
+
+// Decomposed storage: persist only the unique algorithm state
+let (partition_state, edges_out, node_count, hierarchy) = state.into_parts();
+// Store partition_state via serde; edges and hierarchy can be derived from DB
+
+// Restore later
+let restored = CommunityState::from_parts(partition_state, edges_out, node_count, hierarchy);
+```
+
+### CLI usage
+
 ```sh
-# Build
-cargo build --release
+# Build (CLI requires the `cli` feature)
+cargo build --release --features cli
 
 # Run on an edge list (one "src dst [weight]" per line)
-cargo run --release -- run --source file --path graph.txt
+cargo run --release --features cli -- run --graph-source graph.txt
 
 # Run benchmarks
 cargo bench
