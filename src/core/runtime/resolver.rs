@@ -19,7 +19,7 @@ use crate::core::config::RunConfig;
 
 pub fn resolve(config: &RunConfig) -> ResolutionMetadata {
     ResolutionMetadata {
-        source_resolved: config.graph_source,
+        source_resolved: config.graph_source.unwrap_or(GraphSource::File),
         accel_resolved: config.acceleration,
         fallback_reason: None,
     }

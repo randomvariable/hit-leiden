@@ -225,7 +225,7 @@ pub fn run_incremental_with_config(
                 let _ = ig_disk_cache::save(
                     cache_dir,
                     &ig_disk_cache::CachedIgraphLeiden {
-                        dataset_id: batch_graph.dataset_id.clone(),
+                        dataset_id: batch_graph.dataset_id.clone().unwrap_or_default(),
                         node_count: batch_graph.node_count,
                         edge_count: batch_graph.edges.len(),
                         time_ms: ig.time_ms,
@@ -296,7 +296,7 @@ fn load_cached_igraph_result(
     }
     let cache_dir = config.cache_dir.as_ref()?;
     let first_batch = batches.first()?;
-    let cached = ig_disk_cache::load(cache_dir, &first_batch.dataset_id, first_batch.edges.len())?;
+    let cached = ig_disk_cache::load(cache_dir, first_batch.dataset_id.as_deref().unwrap_or(""), first_batch.edges.len())?;
     Some(IgResult {
         time_ms: cached.time_ms,
         modularity: cached.modularity,

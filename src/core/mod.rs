@@ -16,6 +16,7 @@
 
 pub mod algorithm;
 pub mod backend;
+pub mod community_state;
 pub mod config;
 pub mod error;
 pub mod graph;

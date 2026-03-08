@@ -59,7 +59,7 @@ impl DynamicGraphBuilder {
             cumulative_edges.extend_from_slice(chunk);
 
             batches.push(GraphInput {
-                dataset_id: format!("batch_{}", idx),
+                dataset_id: Some(format!("batch_{}", idx)),
                 node_count: self.node_count,
                 edges: cumulative_edges
                     .iter()
@@ -106,7 +106,7 @@ impl DynamicGraphBuilder {
             cumulative_edges.extend_from_slice(&shuffled[start..end]);
 
             update_batches.push(GraphInput {
-                dataset_id: format!("paper_batch_{}", round),
+                dataset_id: Some(format!("paper_batch_{}", round)),
                 node_count: self.node_count,
                 edges: cumulative_edges
                     .iter()
@@ -117,7 +117,7 @@ impl DynamicGraphBuilder {
 
         IncrementalSplit {
             initial_graph: GraphInput {
-                dataset_id: "paper_initial".to_string(),
+                dataset_id: Some("paper_initial".to_string()),
                 node_count: self.node_count,
                 edges: initial_edges
                     .iter()
@@ -138,7 +138,7 @@ mod tests {
     #[test]
     fn paper_split_uses_initial_ratio_and_fixed_rounds() {
         let graph = GraphInput {
-            dataset_id: "test".to_string(),
+            dataset_id: Some("test".to_string()),
             node_count: 100,
             edges: (0..100).map(|i| (i, (i + 1) % 100, None::<f64>)).collect(),
         };

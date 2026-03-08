@@ -21,7 +21,7 @@ use hit_leiden::{run, GraphInput, RunConfig};
 #[test]
 fn connected_graph_not_all_singletons() {
     let graph = GraphInput {
-        dataset_id: "connected-1".to_string(),
+        dataset_id: Some("connected-1".to_string()),
         node_count: 6,
         edges: vec![
             (0, 1, Some(1.0)),

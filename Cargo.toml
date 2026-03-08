@@ -21,9 +21,7 @@ edition = "2021"
 license = "MIT OR Apache-2.0"
 
 [dependencies]
-clap = { version = "4.5", features = [
-  "derive",
-] }
+clap = { version = "4.5", features = ["derive"], optional = true }
 ahash = "0.8"
 rayon = "1.10"
 smallvec = "1.13"
@@ -52,13 +50,13 @@ anyhow    = "1.0.102"
 lender    = "0.6.2"
 
 [features]
-default = [
-]
+default = []
+cli = ["dep:clap"]
+serde = ["dep:serde", "dep:serde_json"]
 profiling = [
+  "serde",
   "webgraph",
   "lender",
-  "serde",
-  "serde_json",
   "plotly",
   "inferno",
   "prost",
@@ -71,6 +69,7 @@ profiling = [
 [[bin]]
 name = "hit-leiden"
 path = "src/main.rs"
+required-features = ["cli"]
 
 [[bin]]
 name = "profile_run"

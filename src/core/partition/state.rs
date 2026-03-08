@@ -16,6 +16,7 @@
 
 use crate::core::graph::in_memory::InMemoryGraph;
 
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[derive(Clone, Debug, PartialEq)]
 pub struct PartitionState {
     pub node_to_comm: Vec<usize>,

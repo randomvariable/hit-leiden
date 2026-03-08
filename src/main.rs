@@ -220,10 +220,11 @@ fn load_webgraph(
     );
 
     Ok(hit_leiden::core::types::GraphInput {
-        dataset_id: path
-            .file_stem()
-            .map(|s| s.to_string_lossy().to_string())
-            .unwrap_or_else(|| "unknown".to_string()),
+        dataset_id: Some(
+            path.file_stem()
+                .map(|s| s.to_string_lossy().to_string())
+                .unwrap_or_else(|| "unknown".to_string()),
+        ),
         node_count: num_nodes,
         edges,
     })
