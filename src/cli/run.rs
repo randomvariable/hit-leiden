@@ -30,13 +30,12 @@ pub fn run_from_cli(
 
     let config = RunConfig {
         mode,
-        graph_source: GraphSource::File, // Assuming file for now
+        graph_source: Some(GraphSource::File),
         acceleration: AccelerationTarget::PureRust,
         quality_tolerance: 0.001,
         max_iterations: 10,
         pinned_profile: None,
         resolution: 1.0,
-        refinement_gamma: 0.05,
     };
 
     crate::run(graph, &config)
