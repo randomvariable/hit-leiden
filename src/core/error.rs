@@ -26,4 +26,7 @@ pub enum HitLeidenError {
     Acceleration(String),
     #[error("validation failed: {0}")]
     ValidationFailed(String),
+    /// The caller asked the run to stop before it was complete.
+    #[error("stopped before the run was complete")]
+    Stopped,
 }

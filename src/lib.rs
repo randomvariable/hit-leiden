@@ -44,6 +44,19 @@ pub fn run(graph: &GraphInput, config: &RunConfig) -> Result<RunOutcome, HitLeid
     core::algorithm::hit_leiden::run(graph, config)
 }
 
+/// Like [`run`], but give up with [`HitLeidenError::Stopped`] soon after `stop`
+/// returns `true`.
+///
+/// `stop` is called often, from the thread that runs the detection, so it must
+/// be cheap: reading an atomic flag, for example.
+pub fn run_until(
+    graph: &GraphInput,
+    config: &RunConfig,
+    stop: &dyn Fn() -> bool,
+) -> Result<RunOutcome, HitLeidenError> {
+    core::algorithm::hit_leiden::run_until(graph, config, stop)
+}
+
 /// Simplified entry point: edges in, partition out. Uses default configuration.
 ///
 /// # Examples

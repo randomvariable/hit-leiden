@@ -28,6 +28,16 @@ use std::collections::VecDeque;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 pub fn run(graph: &GraphInput, config: &RunConfig) -> Result<RunOutcome, HitLeidenError> {
+    run_until(graph, config, &|| false)
+}
+
+/// Like [`run`], but give up with [`HitLeidenError::Stopped`] soon after `stop`
+/// returns `true`.
+pub fn run_until(
+    graph: &GraphInput,
+    config: &RunConfig,
+    stop: &dyn Fn() -> bool,
+) -> Result<RunOutcome, HitLeidenError> {
     config
         .validate()
         .map_err(|e| HitLeidenError::InvalidInput(e.to_string()))?;
@@ -58,7 +68,8 @@ pub fn run(graph: &GraphInput, config: &RunConfig) -> Result<RunOutcome, HitLeid
         config.resolution,
         config.mode,
         config.max_iterations,
-    );
+        stop,
+    )?;
 
     // Canonicalize community IDs deterministically to avoid label permutation
     // across runs with identical partition structure.
@@ -163,7 +174,8 @@ pub(crate) fn multilevel_leiden(
     gamma: f64,
     mode: crate::core::config::RunMode,
     max_levels: usize,
-) -> (usize, Vec<Vec<usize>>) {
+    stop: &dyn Fn() -> bool,
+) -> Result<(usize, Vec<Vec<usize>>), HitLeidenError> {
     use crate::core::graph::in_memory::InMemoryGraph;
 
     let n = graph.node_count;
@@ -183,7 +195,8 @@ pub(crate) fn multilevel_leiden(
         &state.current_subcommunity_mapping_per_level[0],
         gamma,
         mode,
-    );
+        stop,
+    )?;
     total_iterations += iters;
 
     // Refinement: within each community, merge singletons into subcommunities.
@@ -211,6 +224,10 @@ pub(crate) fn multilevel_leiden(
         let current_subcomm_count = count_unique(&subcommunities);
         if current_subcomm_count <= 1 {
             break;
+        }
+
+        if stop() {
+            return Err(HitLeidenError::Stopped);
         }
 
         // Aggregate based on SUBCOMMUNITIES (not communities) — this is the key
@@ -248,7 +265,8 @@ pub(crate) fn multilevel_leiden(
             &coarse_state.current_subcommunity_mapping_per_level[0],
             gamma,
             mode,
-        );
+            stop,
+        )?;
         total_iterations += citers;
 
         // Map coarse partition back to original nodes via subcommunity remap
@@ -296,7 +314,8 @@ pub(crate) fn multilevel_leiden(
         &state.current_subcommunity_mapping_per_level[0],
         gamma,
         mode,
-    );
+        stop,
+    )?;
     state.node_to_comm = state.community_mapping_per_level[0].clone();
     total_iterations += polish_iters;
 
@@ -312,7 +331,7 @@ pub(crate) fn multilevel_leiden(
         hierarchy_levels.push(final_level);
     }
 
-    (total_iterations, hierarchy_levels)
+    Ok((total_iterations, hierarchy_levels))
 }
 
 fn build_coarse_initial_partition(
@@ -773,7 +792,8 @@ fn single_level_movement(
     node_to_subcommunity: &[usize],
     gamma: f64,
     mode: crate::core::config::RunMode,
-) -> usize {
+    stop: &dyn Fn() -> bool,
+) -> Result<usize, HitLeidenError> {
     let n = graph.node_count;
     let mut active_nodes = bitvec![0; n];
 
@@ -817,6 +837,9 @@ fn single_level_movement(
         let mut iteration = 0;
         let mut active_indices: Vec<usize> = active_nodes.iter_ones().collect();
         while !active_indices.is_empty() && iteration < MAX_MOVEMENT_ITERATIONS {
+            if stop() {
+                return Err(HitLeidenError::Stopped);
+            }
             let (_changed, _affected, next_active) =
                 crate::core::algorithm::throughput::inc_movement_parallel(
                     graph,
@@ -839,7 +862,7 @@ fn single_level_movement(
             "    {} iterations (parallel), {} communities",
             iteration, comm_count
         );
-        return iteration;
+        return Ok(iteration);
     }
 
     // Queue-based movement (deterministic mode):
@@ -857,7 +880,13 @@ fn single_level_movement(
     let mut total_moves = 0usize;
     let mut neighbor_communities: HashMap<usize, f64> = HashMap::new();
 
+    let mut visited = 0usize;
     while let Some(current_node) = queue.pop_front() {
+        // A visit reads every neighbor, so the check costs little beside it.
+        if visited % 64 == 0 && stop() {
+            return Err(HitLeidenError::Stopped);
+        }
+        visited += 1;
         in_queue.set(current_node, false);
 
         let mut best_community = node_to_community[current_node];
@@ -921,7 +950,7 @@ fn single_level_movement(
     let comm_count = count_unique(node_to_community);
     eprintln!("    {} moves, {} communities", total_moves, comm_count);
 
-    1 // Single pass (queue-based is equivalent to multiple rounds)
+    Ok(1) // Single pass (queue-based is equivalent to multiple rounds)
 }
 
 // Algorithm 6: HIT-Leiden
@@ -2360,7 +2389,7 @@ mod tests {
         );
         let mut state = PartitionState::identity(6);
 
-        let (iters, hierarchy) = multilevel_leiden(&mut state, &g, 1.0, mode, 10);
+        let (iters, hierarchy) = multilevel_leiden(&mut state, &g, 1.0, mode, 10, &|| false).unwrap();
 
         assert!(iters > 0, "should take at least 1 iteration");
         assert!(
@@ -2393,7 +2422,7 @@ mod tests {
         };
         let mut state = PartitionState::identity(1);
 
-        let (iters, hierarchy) = multilevel_leiden(&mut state, &g, 1.0, mode, 10);
+        let (iters, hierarchy) = multilevel_leiden(&mut state, &g, 1.0, mode, 10, &|| false).unwrap();
 
         assert_eq!(state.node_to_comm, vec![0]);
         assert!(iters >= 1, "should still complete at least 1 iteration");
@@ -2409,7 +2438,7 @@ mod tests {
         };
         let mut state = PartitionState::identity(4);
 
-        let (_iters, _hierarchy) = multilevel_leiden(&mut state, &g, 1.0, mode, 10);
+        let (_iters, _hierarchy) = multilevel_leiden(&mut state, &g, 1.0, mode, 10, &|| false).unwrap();
 
         let comm_count = count_unique(&state.node_to_comm);
         assert_eq!(
@@ -2424,7 +2453,7 @@ mod tests {
         let g = graph(6, &[(0, 1), (1, 2), (0, 2), (3, 4), (4, 5), (3, 5), (2, 3)]);
         let mut state = PartitionState::identity(6);
 
-        let (_iters, hierarchy) = multilevel_leiden(&mut state, &g, 1.0, mode, 10);
+        let (_iters, hierarchy) = multilevel_leiden(&mut state, &g, 1.0, mode, 10, &|| false).unwrap();
 
         // Each level should have exactly node_count entries
         for (i, level) in hierarchy.iter().enumerate() {
@@ -3417,5 +3446,48 @@ mod tests {
             result[0], result[2],
             "coarse nodes from different communities should differ"
         );
+    }
+}
+
+#[cfg(test)]
+mod stop_tests {
+    use super::*;
+    use std::cell::Cell;
+
+    /// Two groups of 40 vertices, each connected to all of its group.
+    fn two_groups() -> GraphInput {
+        let mut edges = Vec::new();
+        for group in 0..2 {
+            for a in 0..40 {
+                for b in 0..a {
+                    edges.push((group * 40 + a, group * 40 + b, None));
+                }
+            }
+        }
+        GraphInput::from_edges(edges)
+    }
+
+    #[test]
+    fn a_run_stops_at_each_point_where_it_asks() {
+        let graph = two_groups();
+        let config = RunConfig::default();
+        let asked = Cell::new(0_usize);
+        let whole = run_until(&graph, &config, &|| {
+            asked.set(asked.get() + 1);
+            false
+        });
+        assert!(whole.unwrap().partition.is_some());
+        assert!(asked.get() > 1, "asked {} times", asked.get());
+
+        let asked = Cell::new(0_usize);
+        for allowed in 0..2 {
+            asked.set(0);
+            let stopped = run_until(&graph, &config, &|| {
+                asked.set(asked.get() + 1);
+                asked.get() > allowed
+            });
+            assert!(matches!(stopped, Err(HitLeidenError::Stopped)));
+            assert_eq!(asked.get(), allowed + 1, "it went on after the stop");
+        }
     }
 }

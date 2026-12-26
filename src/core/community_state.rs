@@ -96,7 +96,8 @@ impl CommunityState {
                 config.resolution,
                 config.mode,
                 config.max_iterations,
-            );
+                &|| false,
+            )?;
 
         canonicalize_community_ids_in_place(&mut partition_state.node_to_comm);
 
